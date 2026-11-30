@@ -2,7 +2,7 @@
 
 Lintasan lurus/busur dibuat dari perintah 'turtle' sederhana:
 
-  ('F', d)           garis lurus sepanjang d meter (digambar)
+  ('F', d)           garis lurus sepanjang d meter
   ('G', d)           celah sepanjang d meter (tidak digambar -> garis putus-putus)
   ('T', derajat)     belok tajam di tempat (sudut siku), + = kiri
   ('A', derajat, r)  busur berjari-jari r meter, + = kiri, - = kanan
