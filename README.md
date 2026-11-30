@@ -133,7 +133,7 @@ Untuk proyek ini tambahkan juga paket `ros-humble-gazebo-ros-pkgs`, `ros-humble-
 ## 3. Ambil kode dan nyalakan container
 
 ```bash
-git clone https://github.com/snvr08/line_follower_ws.git
+git clone https://github.com/Line-Follower-10/line_follower-10.git
 cd line_follower_ws/docker
 ```
 
