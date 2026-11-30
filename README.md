@@ -226,7 +226,7 @@ Terminal 2 (buka dengan `docker compose exec sim bash`):
 ros2 run teleop_twist_keyboard teleop_twist_keyboard
 ```
 
-### 6.4 Mode otomatis dengan kamera (bawaan)
+### 6.4 Mode otomatis dengan kamera
 ```bash
 ros2 launch line_follower follow.launch.py track:=oval
 ```
