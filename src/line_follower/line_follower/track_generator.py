@@ -298,7 +298,6 @@ def write_world(name, out_dir, width=LINE_WIDTH):
         f.write(world_sdf(name, width))
     return path
 
-
 def main(args=None):
     parser = argparse.ArgumentParser(description='Bangkitkan world lintasan line follower.')
     parser.add_argument('--out', default='worlds', help='folder keluaran')
@@ -313,6 +312,6 @@ def main(args=None):
             name, info['length_m'], info['min_radius_m'],
             info['bbox_m'][0], info['bbox_m'][1], path))
 
-
 if __name__ == '__main__':
     main()
+
