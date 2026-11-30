@@ -1,0 +1,298 @@
+<?xml version="1.0"?>
+<robot name="line_follower">
+  <!-- Coordinate convention: +X forward, +Y left, +Z up (REP-103). -->
+
+  <material name="frame_gray"><color rgba="0.68 0.70 0.73 1"/></material>
+  <material name="rubber_black"><color rgba="0.035 0.035 0.04 1"/></material>
+  <material name="pcb_green"><color rgba="0.06 0.34 0.18 1"/></material>
+  <material name="chip_black"><color rgba="0.055 0.06 0.07 1"/></material>
+  <material name="metal"><color rgba="0.72 0.74 0.77 1"/></material>
+  <material name="sensor_black"><color rgba="0.025 0.028 0.03 1"/></material>
+  <material name="ir_window"><color rgba="0.24 0.08 0.07 1"/></material>
+
+  <link name="base_footprint"/>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.050 0 0.008" rpy="0 0 0"/>
+      <mass value="1.20"/>
+      <inertia ixx="0.0022" ixy="0" ixz="0" iyy="0.0034" iyz="0" izz="0.0048"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://line_follower_description/meshes/robot_static.stl"/>
+      </geometry>
+      <material name="frame_gray"/>
+    </visual>
+    <!-- Simplified collision for the main chassis plate; CAD visual mesh remains detailed. -->
+    <collision>
+      <origin xyz="0.049 0 0.010" rpy="0 0 0"/>
+      <geometry><box size="0.145 0.121 0.043"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Wheel axle is 23 mm above the track plane (wheel radius approx. 23 mm). -->
+  <joint name="base_footprint_to_base_link" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.023" rpy="0 0 0"/>
+  </joint>
+
+  <link name="left_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.085"/>
+      <inertia ixx="0.000012" ixy="0" ixz="0" iyy="0.000023" iyz="0" izz="0.000012"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="package://line_follower_description/meshes/wheel_left.stl"/></geometry>
+      <material name="rubber_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry><cylinder radius="0.023" length="0.021"/></geometry>
+    </collision>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0 0.0768 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <link name="right_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.085"/>
+      <inertia ixx="0.000012" ixy="0" ixz="0" iyy="0.000023" iyz="0" izz="0.000012"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="package://line_follower_description/meshes/wheel_right.stl"/></geometry>
+      <material name="rubber_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry><cylinder radius="0.023" length="0.021"/></geometry>
+    </collision>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0 -0.0768 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Generic ESP32 DevKit visual placeholder. Replace dimensions/pose for the exact board. -->
+  <link name="mcu_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.035"/>
+      <inertia ixx="0.0000025" ixy="0" ixz="0" iyy="0.0000088" iyz="0" izz="0.000011"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.055 0.028 0.0016"/></geometry>
+      <material name="pcb_green"/>
+    </visual>
+    <visual>
+      <origin xyz="0.004 0 0.0022" rpy="0 0 0"/>
+      <geometry><box size="0.016 0.014 0.003"/></geometry>
+      <material name="chip_black"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.024 0 0.0019" rpy="0 0 0"/>
+      <geometry><box size="0.008 0.013 0.005"/></geometry>
+      <material name="metal"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.0122 0.0020" rpy="0 0 0"/>
+      <geometry><box size="0.051 0.0015 0.003"/></geometry>
+      <material name="metal"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.0122 0.0020" rpy="0 0 0"/>
+      <geometry><box size="0.051 0.0015 0.003"/></geometry>
+      <material name="metal"/>
+    </visual>
+  </link>
+  <joint name="mcu_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="mcu_link"/>
+    <origin xyz="0.045 0 0.035" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Five downward-facing TCRT5000-style reflective IR modules. -->
+  <link name="ir_left_outer_link">
+    <inertial><mass value="0.004"/><origin xyz="0 0 0"/><inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/></inertial>
+    <visual><geometry><box size="0.010 0.008 0.005"/></geometry><material name="sensor_black"/></visual>
+    <visual><origin xyz="0 -0.002 -0.0028"/><geometry><cylinder radius="0.0015" length="0.001"/></geometry><material name="ir_window"/></visual>
+    <visual><origin xyz="0 0.002 -0.0028"/><geometry><cylinder radius="0.0015" length="0.001"/></geometry><material name="ir_window"/></visual>
+  </link>
+  <joint name="ir_left_outer_mount" type="fixed"><parent link="base_link"/><child link="ir_left_outer_link"/><origin xyz="0.158 0.040 -0.0175"/></joint>
+
+  <link name="ir_left_inner_link">
+    <inertial><mass value="0.004"/><origin xyz="0 0 0"/><inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/></inertial>
+    <visual><geometry><box size="0.010 0.008 0.005"/></geometry><material name="sensor_black"/></visual>
+    <visual><origin xyz="0 -0.002 -0.0028"/><geometry><cylinder radius="0.0015" length="0.001"/></geometry><material name="ir_window"/></visual>
+    <visual><origin xyz="0 0.002 -0.0028"/><geometry><cylinder radius="0.0015" length="0.001"/></geometry><material name="ir_window"/></visual>
+  </link>
+  <joint name="ir_left_inner_mount" type="fixed"><parent link="base_link"/><child link="ir_left_inner_link"/><origin xyz="0.158 0.020 -0.0175"/></joint>
+
+  <link name="ir_center_link">
+    <inertial><mass value="0.004"/><origin xyz="0 0 0"/><inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/></inertial>
+    <visual><geometry><box size="0.010 0.008 0.005"/></geometry><material name="sensor_black"/></visual>
+    <visual><origin xyz="0 -0.002 -0.0028"/><geometry><cylinder radius="0.0015" length="0.001"/></geometry><material name="ir_window"/></visual>
+    <visual><origin xyz="0 0.002 -0.0028"/><geometry><cylinder radius="0.0015" length="0.001"/></geometry><material name="ir_window"/></visual>
+  </link>
+  <joint name="ir_center_mount" type="fixed"><parent link="base_link"/><child link="ir_center_link"/><origin xyz="0.158 0 -0.0175"/></joint>
+
+  <link name="ir_right_inner_link">
+    <inertial><mass value="0.004"/><origin xyz="0 0 0"/><inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/></inertial>
+    <visual><geometry><box size="0.010 0.008 0.005"/></geometry><material name="sensor_black"/></visual>
+    <visual><origin xyz="0 -0.002 -0.0028"/><geometry><cylinder radius="0.0015" length="0.001"/></geometry><material name="ir_window"/></visual>
+    <visual><origin xyz="0 0.002 -0.0028"/><geometry><cylinder radius="0.0015" length="0.001"/></geometry><material name="ir_window"/></visual>
+  </link>
+  <joint name="ir_right_inner_mount" type="fixed"><parent link="base_link"/><child link="ir_right_inner_link"/><origin xyz="0.158 -0.020 -0.0175"/></joint>
+
+  <link name="ir_right_outer_link">
+    <inertial><mass value="0.004"/><origin xyz="0 0 0"/><inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/></inertial>
+    <visual><geometry><box size="0.010 0.008 0.005"/></geometry><material name="sensor_black"/></visual>
+    <visual><origin xyz="0 -0.002 -0.0028"/><geometry><cylinder radius="0.0015" length="0.001"/></geometry><material name="ir_window"/></visual>
+    <visual><origin xyz="0 0.002 -0.0028"/><geometry><cylinder radius="0.0015" length="0.001"/></geometry><material name="ir_window"/></visual>
+  </link>
+  <joint name="ir_right_outer_mount" type="fixed"><parent link="base_link"/><child link="ir_right_outer_link"/><origin xyz="0.158 -0.040 -0.0175"/></joint>
+
+  <!-- ===================== TAMBAHAN UNTUK GAZEBO (kamera, caster, plugin) ===================== -->
+
+  <!-- Tiang kamera (visual saja) -->
+  <link name="camera_mast_link">
+    <inertial><mass value="0.005"/><origin xyz="0 0 0"/><inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/></inertial>
+    <visual>
+      <geometry><cylinder radius="0.003" length="0.04"/></geometry>
+      <material name="metal"/>
+    </visual>
+  </link>
+  <joint name="camera_mast_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_mast_link"/>
+    <origin xyz="0.14 0 0.07" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Kamera depan: tinggi 11,3 cm dari lintasan, miring 0,8 rad (46 derajat) ke bawah.
+       Melihat lintasan mulai ~17 cm sampai ~47 cm di depan sumbu roda. -->
+  <link name="camera_link">
+    <inertial><mass value="0.01"/><origin xyz="0 0 0"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+    <visual>
+      <geometry><box size="0.02 0.03 0.02"/></geometry>
+      <material name="camera_blue"><color rgba="0.1 0.3 0.9 1"/></material>
+    </visual>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.14 0 0.09" rpy="0 0.8 0"/>
+  </joint>
+
+  <!-- Kamera virtual untuk simulasi sensor IR: menghadap lurus ke bawah, 6 cm di atas lantai,
+       di x = 0.185 (di depan bodi/tab CAD yang berakhir di x = 0.158, supaya tidak terlihat). -->
+  <link name="ir_sim_camera_link">
+    <inertial><mass value="0.001"/><origin xyz="0 0 0"/><inertia ixx="1e-8" ixy="0" ixz="0" iyy="1e-8" iyz="0" izz="1e-8"/></inertial>
+  </link>
+  <joint name="ir_sim_camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ir_sim_camera_link"/>
+    <origin xyz="0.185 0 0.037" rpy="0 1.5708 0"/>
+  </joint>
+
+  <!-- Roda bantu (caster) depan: tanpa ini robot menjungkit ke depan di simulasi. -->
+  <link name="front_caster_link">
+    <inertial><mass value="0.01"/><origin xyz="0 0 0"/><inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/></inertial>
+    <visual><geometry><sphere radius="0.008"/></geometry><material name="metal"/></visual>
+    <collision><geometry><sphere radius="0.008"/></geometry></collision>
+  </link>
+  <joint name="front_caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_caster_link"/>
+    <origin xyz="0.12 0 -0.015" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Warna di Gazebo -->
+  <gazebo reference="base_link"><material>Gazebo/Grey</material></gazebo>
+  <gazebo reference="left_wheel_link"><material>Gazebo/Black</material></gazebo>
+  <gazebo reference="right_wheel_link"><material>Gazebo/Black</material></gazebo>
+  <gazebo reference="mcu_link"><material>Gazebo/Green</material></gazebo>
+  <gazebo reference="camera_link"><material>Gazebo/Blue</material></gazebo>
+  <gazebo reference="camera_mast_link"><material>Gazebo/Grey</material></gazebo>
+  <gazebo reference="front_caster_link"><material>Gazebo/Grey</material></gazebo>
+
+  <!-- Gesekan: roda menggenggam, caster hampir licin -->
+  <gazebo reference="left_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2><kp>1000000.0</kp><kd>100.0</kd></gazebo>
+  <gazebo reference="right_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2><kp>1000000.0</kp><kd>100.0</kd></gazebo>
+  <gazebo reference="front_caster_link"><mu1>0.01</mu1><mu2>0.01</mu2></gazebo>
+
+  <!-- Kamera -> /camera/image_raw -->
+  <gazebo reference="camera_link">
+    <sensor name="camera" type="camera">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>20</update_rate>
+      <camera>
+        <horizontal_fov>1.2</horizontal_fov>
+        <image><width>320</width><height>240</height><format>R8G8B8</format></image>
+        <clip><near>0.02</near><far>5.0</far></clip>
+      </camera>
+      <plugin name="camera_driver" filename="libgazebo_ros_camera.so">
+        <camera_name>camera</camera_name>
+        <frame_name>camera_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Kamera virtual IR -> /ir_camera/image_raw (hanya dirender bila ada yang berlangganan) -->
+  <gazebo reference="ir_sim_camera_link">
+    <sensor name="ir_camera" type="camera">
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>30</update_rate>
+      <camera>
+        <horizontal_fov>1.6</horizontal_fov>
+        <image><width>160</width><height>120</height><format>R8G8B8</format></image>
+        <clip><near>0.02</near><far>0.3</far></clip>
+      </camera>
+      <plugin name="ir_camera_driver" filename="libgazebo_ros_camera.so">
+        <camera_name>ir_camera</camera_name>
+        <frame_name>ir_sim_camera_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- Penggerak diferensial: terima /cmd_vel, terbitkan /odom -->
+  <gazebo>
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <update_rate>50</update_rate>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.1536</wheel_separation>
+      <wheel_diameter>0.046</wheel_diameter>
+      <max_wheel_torque>1.0</max_wheel_torque>
+      <max_wheel_acceleration>20.0</max_wheel_acceleration>
+      <command_topic>cmd_vel</command_topic>
+      <odometry_topic>odom</odometry_topic>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>false</publish_wheel_tf>
+    </plugin>
+  </gazebo>
+
+  <!-- Sudut roda -> /joint_states (supaya TF roda tampil di RViz) -->
+  <gazebo>
+    <plugin name="joint_states" filename="libgazebo_ros_joint_state_publisher.so">
+      <update_rate>30</update_rate>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+</robot>

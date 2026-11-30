@@ -1,0 +1,25 @@
+sensor_model: TCRT5000_reflectance_array
+sensor_count: 5
+ros_topic: /line_sensors/raw
+value_order:
+  - ir_left_outer
+  - ir_left_inner
+  - ir_center
+  - ir_right_inner
+  - ir_right_outer
+frames:
+  - ir_left_outer_link
+  - ir_left_inner_link
+  - ir_center_link
+  - ir_right_inner_link
+  - ir_right_outer_link
+esp32_adc1_pins:
+  - GPIO36
+  - GPIO39
+  - GPIO34
+  - GPIO35
+  - GPIO32
+mount_positions_m:
+  x_forward: 0.158
+  y_left_to_right: [0.040, 0.020, 0.000, -0.020, -0.040]
+  z_relative_to_base_link: -0.0175
