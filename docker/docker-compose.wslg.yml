@@ -1,0 +1,9 @@
+# Tambahan khusus Windows 11 + WSL2 (WSLg). Pakai bersama docker-compose.yml.
+services:
+  sim:
+    environment:
+      WAYLAND_DISPLAY: ${WAYLAND_DISPLAY:-wayland-0}
+      XDG_RUNTIME_DIR: /mnt/wslg/runtime-dir
+      PULSE_SERVER: /mnt/wslg/PulseServer
+    volumes:
+      - /mnt/wslg:/mnt/wslg
