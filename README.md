@@ -1,5 +1,11 @@
 # Line Follower Robot — ROS 2 Humble + Gazebo Classic (Kamera atau Sensor IR + PID)
 
+##Laporan Akhir
+https://docs.google.com/document/d/1tymtTpywKT4TNrgEvEehb65tBgwuqAZG2wWnB8WsPNw/edit?tab=t.0
+
+#Video
+https://drive.google.com/drive/folders/1SdWlyJ64QMLEp1JfUbZ4_9L2oYP4xOxs?usp=drive_link
+
 Robot line follower dua roda yang disimulasikan di **Gazebo Classic**. Robot mendeteksi garis lewat
 **kamera** atau **larik 5 sensor IR**, lalu dikemudikan oleh **kontrol PID**. Seluruh lingkungan
 (ROS 2 Humble, Gazebo, RViz) berjalan di dalam **Docker**, jadi anggota tim cukup memasang Docker
@@ -24,7 +30,7 @@ dan Git lalu `git clone`.
   dengan 5 titik sensor dan grafik batang sensor (mode IR).
 - **Kontrol:** PID, perlambatan di tikungan, penanganan celah garis putus-putus, penanganan tikungan
   tajam, pencarian garis hilang, dan watchdog.
-- **Empat lintasan** dibangkitkan otomatis: `oval`, `competition`, `figure8` (persimpangan), `flower`.
+- **Tiga lintasan** dibangkitkan otomatis: `oval`, `competition`, `figure8` (persimpangan).
 - **Disiapkan untuk robot fisik:** firmware ESP32 + node serial yang memakai topik sensor yang sama
   dengan simulasi IR.
 
@@ -140,13 +146,13 @@ cd line_follower_ws/docker
 **Linux** (izinkan container membuka jendela, lalu nyalakan):
 ```bash
 xhost +local:docker
-export USER_UID=$(id -u) USER_GID=$(id -g)
+export USER_UID=(id-u)USERGID=(id -g)
 docker compose up -d --build
 ```
 
 **Windows (WSL2):**
 ```bash
-export USER_UID=$(id -u) USER_GID=$(id -g)
+export USER_UID=(id-u)USERGID=(id -g)
 docker compose -f docker-compose.yaml -f docker-compose.wslg.yml up -d --build
 ```
 
@@ -260,8 +266,6 @@ ros2 topic echo /line_error           # -1 (kiri) .. +1 (kanan), nan = garis hil
 | `oval` | Lurus + setengah lingkaran (pemanasan) | 7,8 m |
 | `competition` | Tikungan siku 90°, S-curve, garis putus-putus, tikungan halus | 7,7 m |
 | `figure8` | Angka 8 dengan persimpangan 90° | 9,1 m |
-| `flower` | Bunga 5 kelopak, lengkung bervariasi (mulai di bagian paling lurus) | 9,4 m |
-
 ### 6.7 Opsi peluncuran
 
 | Opsi | Contoh | Fungsi |
@@ -390,6 +394,7 @@ Topik `/line_sensors/raw` sama dengan keluaran simulasi IR, sehingga `ir_line_er
 - Di mode IR, tepi bodi robot terlihat di bagian bawah `/ir_debug`, tetapi titik sensor ada di
   tengah citra sehingga tidak ikut terbaca.
 - Jika garis tidak pernah ditemukan lagi, robot terus berputar di tempat (belum ada mode menyerah).
+- Robot belum bisa diprogram agar dapat bergerak dengan cepat
 
 ---
 
@@ -418,20 +423,6 @@ cd /ws && rm -rf build install log && colcon build --symlink-install && source i
 
 Menghentikan container: `exit`, lalu `docker compose down` (dari folder `docker/`).
 
----
-
-## 10. Alur kerja tim
-
-```bash
-git pull                                   # ambil perubahan terbaru
-git checkout -b fitur/nama-fitur           # kerjakan di cabang sendiri
-# ... ubah kode ...
-git add . && git commit -m "Pesan perubahan"
-git push -u origin fitur/nama-fitur        # lalu buat Pull Request di GitHub
-```
-- Folder `build/`, `install/`, `log/` jangan di-commit (sudah diabaikan oleh `.gitignore`).
-- Mengubah file Python yang sudah ada tidak perlu build ulang (`--symlink-install`). Menambah file,
-  entry point, atau paket baru perlu `colcon build --symlink-install`.
 
 ---
 
