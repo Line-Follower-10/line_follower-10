@@ -426,6 +426,6 @@ Menghentikan container: `exit`, lalu `docker compose down` (dari folder `docker/
 
 ---
 
-## 11. Lisensi
+## 10. Lisensi
 
 MIT. Lihat berkas `LICENSE`.
